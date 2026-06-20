@@ -37,6 +37,8 @@ cargo fmt
 cargo check
 ```
 
+See [docs/instructions.md](docs/instructions.md) for the current app controls, drawing modes, snapping behavior, and export path.
+
 ## Release Build
 
 The eventual release path should support:
@@ -85,16 +87,22 @@ git push origin test
 
 ## Product Direction
 
-Early milestones:
+Implemented in the first usable development branch:
 
-1. Basic drawing and selection.
-2. Snapping.
-3. Smart Dimension V1.
-4. Window selection.
-5. Transforms and groups.
-6. Trim.
-7. Native `.vcad` save/load and QOL foundation.
-8. SVG and DXF export.
-9. Constraint basics.
+- Click-drag line, rectangle, and circle creation.
+- Rectangle corner, center, square, and 3-point modes.
+- Circle center/radius, diameter, and 3-point modes.
+- World-horizontal and world-vertical line modes.
+- Basic snapping, selection, delete, undo, redo, zoom-to-fit, panning, toolbox, SVG export, and DXF export.
+
+Next milestones:
+
+1. Smart Dimension V1.
+2. Window selection.
+3. Transforms and groups.
+4. Trim.
+5. Native `.vcad` save/load and QOL foundation.
+6. Export options and validation warnings.
+7. Constraint basics beyond world-horizontal/world-vertical line creation.
 
 The first priority is a fast app that can draw clean 2D geometry, snap accurately, dimension basic shapes, save projects, and export clean SVG/DXF files.

@@ -1,10 +1,13 @@
 use crate::app_state::AppState;
-use crate::geometry::Point2;
+use crate::geometry::{Entity, Point2};
 
 pub fn paint_canvas(painter: &egui::Painter, viewport: egui::Rect, state: &AppState) {
     painter.rect_filled(viewport, 0.0, egui::Color32::from_rgb(18, 20, 22));
     paint_grid(painter, viewport, state);
     paint_origin_axes(painter, viewport, state);
+    paint_entities(painter, viewport, state);
+    paint_preview(painter, viewport, state);
+    paint_snap_marker(painter, viewport, state);
     paint_empty_document_hint(painter, viewport, state);
 }
 
@@ -67,7 +70,7 @@ fn paint_origin_axes(painter: &egui::Painter, viewport: egui::Rect, state: &AppS
 }
 
 fn paint_empty_document_hint(painter: &egui::Painter, viewport: egui::Rect, state: &AppState) {
-    if state.document.entity_count() != 0 {
+    if state.document.entity_count() != 0 || state.preview_entity.is_some() {
         return;
     }
 
@@ -77,5 +80,138 @@ fn paint_empty_document_hint(painter: &egui::Painter, viewport: egui::Rect, stat
         "Vector CAD",
         egui::FontId::proportional(24.0),
         egui::Color32::from_gray(130),
+    );
+}
+
+fn paint_entities(painter: &egui::Painter, viewport: egui::Rect, state: &AppState) {
+    for entity in &state.document.entities {
+        let selected = state.selection.contains(entity.id());
+        let hovered = state.selection.hovered_entity == Some(entity.id());
+        let color = if selected {
+            egui::Color32::from_rgb(80, 190, 255)
+        } else if hovered {
+            egui::Color32::from_rgb(155, 230, 170)
+        } else {
+            egui::Color32::from_rgb(220, 226, 230)
+        };
+        paint_entity(
+            painter,
+            viewport,
+            state,
+            entity,
+            egui::Stroke::new(if selected { 2.5 } else { 1.8 }, color),
+        );
+    }
+}
+
+fn paint_preview(painter: &egui::Painter, viewport: egui::Rect, state: &AppState) {
+    if let Some(entity) = &state.preview_entity {
+        paint_entity(
+            painter,
+            viewport,
+            state,
+            entity,
+            egui::Stroke::new(1.8, egui::Color32::from_rgb(255, 205, 90)),
+        );
+    }
+}
+
+fn paint_entity(
+    painter: &egui::Painter,
+    viewport: egui::Rect,
+    state: &AppState,
+    entity: &Entity,
+    stroke: egui::Stroke,
+) {
+    match entity {
+        Entity::Point(entity) => {
+            let center = state.camera.world_to_screen(entity.position, viewport);
+            painter.circle_filled(center, 3.0, stroke.color);
+        }
+        Entity::Line(entity) | Entity::ConstructionLine(entity) => {
+            let a = state.camera.world_to_screen(entity.start, viewport);
+            let b = state.camera.world_to_screen(entity.end, viewport);
+            painter.line_segment([a, b], stroke);
+        }
+        Entity::Rectangle(entity) => {
+            for (a, b) in entity.edges() {
+                painter.line_segment(
+                    [
+                        state.camera.world_to_screen(a, viewport),
+                        state.camera.world_to_screen(b, viewport),
+                    ],
+                    stroke,
+                );
+            }
+        }
+        Entity::Circle(entity) => {
+            let center = state.camera.world_to_screen(entity.center, viewport);
+            painter.circle_stroke(center, entity.radius * state.camera.zoom, stroke);
+        }
+        Entity::Arc(entity) => {
+            let center = state.camera.world_to_screen(entity.center, viewport);
+            painter.circle_stroke(center, entity.radius * state.camera.zoom, stroke);
+        }
+        Entity::Polyline(entity) => {
+            for segment in entity.points.windows(2) {
+                painter.line_segment(
+                    [
+                        state.camera.world_to_screen(segment[0], viewport),
+                        state.camera.world_to_screen(segment[1], viewport),
+                    ],
+                    stroke,
+                );
+            }
+            if entity.closed && entity.points.len() > 2 {
+                if let Some(last) = entity.points.last() {
+                    painter.line_segment(
+                        [
+                            state.camera.world_to_screen(*last, viewport),
+                            state.camera.world_to_screen(entity.points[0], viewport),
+                        ],
+                        stroke,
+                    );
+                }
+            }
+        }
+        Entity::NPolygon(entity) => {
+            let mut points = Vec::new();
+            for index in 0..entity.sides {
+                let angle = index as f32 / entity.sides as f32 * std::f32::consts::TAU;
+                points.push(Point2::new(
+                    entity.center.x + angle.cos() * entity.radius,
+                    entity.center.y + angle.sin() * entity.radius,
+                ));
+            }
+
+            for index in 0..points.len() {
+                let a = points[index];
+                let b = points[(index + 1) % points.len()];
+                painter.line_segment(
+                    [
+                        state.camera.world_to_screen(a, viewport),
+                        state.camera.world_to_screen(b, viewport),
+                    ],
+                    stroke,
+                );
+            }
+        }
+    }
+}
+
+fn paint_snap_marker(painter: &egui::Painter, viewport: egui::Rect, state: &AppState) {
+    let (Some(cursor), Some(label)) = (state.cursor_world, state.current_snap_label.as_ref()) else {
+        return;
+    };
+
+    let center = state.camera.world_to_screen(cursor, viewport);
+    let color = egui::Color32::from_rgb(255, 205, 90);
+    painter.circle_stroke(center, 5.0, egui::Stroke::new(1.5, color));
+    painter.text(
+        center + egui::vec2(9.0, -9.0),
+        egui::Align2::LEFT_BOTTOM,
+        label,
+        egui::FontId::proportional(12.0),
+        color,
     );
 }

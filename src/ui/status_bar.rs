@@ -14,6 +14,9 @@ pub fn show(ui: &mut egui::Ui, state: &AppState) {
         ui.label(format!("Tool: {}", state.active_tool.label()));
         ui.separator();
         ui.label(format!("Snap: {}", state.snap_settings.status_label()));
+        if let Some(label) = &state.current_snap_label {
+            ui.label(format!("({label})"));
+        }
         ui.separator();
         ui.label(format!("Units: {}", state.document.units.label()));
         ui.separator();

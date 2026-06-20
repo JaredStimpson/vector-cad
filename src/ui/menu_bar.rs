@@ -6,7 +6,14 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState) {
             ui.add_enabled(false, egui::Button::new("New"));
             ui.add_enabled(false, egui::Button::new("Open"));
             ui.add_enabled(false, egui::Button::new("Save"));
-            ui.add_enabled(false, egui::Button::new("Export"));
+            if ui.button("Export SVG").clicked() {
+                state.export_svg();
+                ui.close_menu();
+            }
+            if ui.button("Export DXF").clicked() {
+                state.export_dxf();
+                ui.close_menu();
+            }
         });
 
         ui.menu_button("Edit", |ui| {
@@ -18,7 +25,7 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState) {
         ui.menu_button("View", |ui| {
             ui.checkbox(&mut state.snap_settings.grid_enabled, "Grid");
             if ui.button("Zoom to Fit").clicked() {
-                state.camera = Default::default();
+                state.zoom_to_fit_requested = true;
                 ui.close_menu();
             }
         });
@@ -29,12 +36,23 @@ pub fn show(ui: &mut egui::Ui, state: &mut AppState) {
         });
 
         ui.menu_button("Export", |ui| {
-            ui.add_enabled(false, egui::Button::new("SVG"));
-            ui.add_enabled(false, egui::Button::new("DXF"));
+            if ui.button("SVG").clicked() {
+                state.export_svg();
+                ui.close_menu();
+            }
+            if ui.button("DXF").clicked() {
+                state.export_dxf();
+                ui.close_menu();
+            }
         });
 
         ui.menu_button("Help", |ui| {
-            ui.label("Shortcuts will be added with the first tool pass.");
+            ui.label("S toolbox");
+            ui.label("F zoom to fit");
+            ui.label("Shift-drag pan");
+            ui.label("G grid");
+            ui.label("Delete selected");
+            ui.label("Ctrl+Z undo");
         });
     });
 }
