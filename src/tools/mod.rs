@@ -7,6 +7,8 @@ pub mod select_tool;
 pub mod transform_tools;
 pub mod trim_tool;
 
+use crate::geometry::Point2;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Tool {
     Select,
@@ -48,9 +50,9 @@ impl Tool {
     pub fn default_hint(self) -> &'static str {
         match self {
             Self::Select => "Select: click geometry or drag a selection window",
-            Self::Line => "Line: pick start point",
-            Self::Rectangle => "Rectangle: pick first corner",
-            Self::Circle => "Circle: pick center point",
+            Self::Line => "Line: click and drag to place a line",
+            Self::Rectangle => "Rectangle: click and drag to place a rectangle",
+            Self::Circle => "Circle: click and drag to place a circle",
             Self::Arc => "Arc: pick start point",
             Self::Polyline => "Polyline: pick first point",
             Self::Polygon => "N-Polygon: pick center point",
@@ -73,4 +75,90 @@ impl Tool {
             Self::Dimension,
         ]
     }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LineConstraintMode {
+    Free,
+    Horizontal,
+    Vertical,
+}
+
+impl LineConstraintMode {
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Free => "Free",
+            Self::Horizontal => "Horizontal",
+            Self::Vertical => "Vertical",
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RectangleMode {
+    Corner,
+    Center,
+    Square,
+    ThreePoint,
+}
+
+impl RectangleMode {
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Corner => "Corner",
+            Self::Center => "Center",
+            Self::Square => "Square",
+            Self::ThreePoint => "3 Point",
+        }
+    }
+
+    pub fn hint(self) -> &'static str {
+        match self {
+            Self::Corner => "Rectangle corner mode: drag from one corner to the opposite corner",
+            Self::Center => "Rectangle center mode: drag from center to a corner",
+            Self::Square => "Square mode: drag from a corner; width and height stay equal",
+            Self::ThreePoint => "3 point rectangle: drag first edge, then click height",
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CircleMode {
+    CenterRadius,
+    Diameter,
+    ThreePoint,
+}
+
+impl CircleMode {
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::CenterRadius => "Center",
+            Self::Diameter => "Diameter",
+            Self::ThreePoint => "3 Point",
+        }
+    }
+
+    pub fn hint(self) -> &'static str {
+        match self {
+            Self::CenterRadius => "Circle center mode: drag from center to radius",
+            Self::Diameter => "Circle diameter mode: drag from one edge to the opposite edge",
+            Self::ThreePoint => "3 point circle: click three edge points",
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum DrawingInteraction {
+    Dragging {
+        tool: Tool,
+        start: Point2,
+    },
+    RectangleHeight {
+        edge_start: Point2,
+        edge_end: Point2,
+    },
+    CircleThreePoint {
+        first: Point2,
+        second: Option<Point2>,
+    },
 }

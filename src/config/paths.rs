@@ -7,6 +7,22 @@ pub struct PathConfig {
     pub logs_dir: String,
 }
 
+impl PathConfig {
+    pub fn exports_path(&self) -> std::path::PathBuf {
+        expand_tilde(&self.exports_dir)
+    }
+}
+
+pub fn expand_tilde(path: &str) -> std::path::PathBuf {
+    if let Some(rest) = path.strip_prefix("~/") {
+        if let Some(home_dir) = dirs::home_dir() {
+            return home_dir.join(rest);
+        }
+    }
+
+    std::path::PathBuf::from(path)
+}
+
 impl Default for PathConfig {
     fn default() -> Self {
         Self {
