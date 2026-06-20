@@ -1,0 +1,27 @@
+app:
+  units: mm
+  theme: dark
+  autosave_enabled: true
+  autosave_interval_seconds: 60
+
+paths:
+  documents_dir: "~/Documents/VectorCAD"
+  exports_dir: "~/Documents/VectorCAD/Exports"
+  autosave_dir: "~/Documents/VectorCAD/Autosave"
+  logs_dir: "~/Documents/VectorCAD/Logs"
+
+dev:
+  allow_repo_local_output: false
+  repo_local_output_dir: ".dev-output"
+
+canvas:
+  grid_enabled: true
+  grid_spacing: 10.0
+  snap_enabled: true
+  free_mode: false
+
+export:
+  default_format: dxf
+  include_construction_geometry: false
+  flatten_groups: true
+  export_selected_only: false

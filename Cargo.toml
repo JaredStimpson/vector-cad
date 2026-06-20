@@ -1,0 +1,16 @@
+[package]
+name = "vector-cad"
+version = "0.1.0"
+edition = "2021"
+description = "A lightweight 2D CAD/vector sketching app for precise profile creation."
+license = "MIT"
+
+[dependencies]
+anyhow = "1"
+dirs = "5"
+dotenvy = "0.15"
+eframe = "0.29"
+egui = "0.29"
+serde = { version = "1", features = ["derive"] }
+serde_yaml = "0.9"
+uuid = { version = "1", features = ["serde", "v4"] }

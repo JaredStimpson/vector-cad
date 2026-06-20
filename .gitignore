@@ -1,0 +1,9 @@
+/target/
+/dist/
+/build/
+/bin/
+/.local-data/
+/.dev-output/
+/.app-state/
+*.log
+*.tmp
